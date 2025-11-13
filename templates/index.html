@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Basta Web</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <main class="main-container">
+        <section class="card">
+            
+            <h1 class="title">
+                <img src="{{ url_for('static', filename='BastaTec.png') }}" 
+                     alt="Basta Tec Logo" 
+                     style="max-width: 250px; height: auto; display: block; margin: 0 auto 10px;">
+            </h1>
+            <p class="subtitle">Selecciona una opción para comenzar</p>
+            
+            <div class="opciones">
+                <a href="/create" class="btn btn-host">
+                    Crear sala (Anfitrión)
+                </a>
+                
+                <a href="/join" class="btn btn-join">
+                    Unirse a una sala
+                </a>
+            </div>
+            
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,202 @@
+{
+    "salas": {
+        "2719G": {
+            "anfitrion": "Maria",
+            "jugadores": [
+                "Maria",
+                "Marco"
+            ],
+            "rondas": 1,
+            "estado": "espera"
+        },
+        "3KRJC": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "59IY9": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "C60NG": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "TFYNB": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "136EM": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "3HCLB": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "DW0YS": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0
+            },
+            "respuestas_ronda": {}
+        },
+        "Q1WWE": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 2,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0,
+                "Pedro": 0,
+                "Diego": 400
+            },
+            "respuestas_ronda": {},
+            "ronda_actual": 2,
+            "jugadores_listos": [],
+            "letra": "T",
+            "basta": false,
+            "en_curso": false,
+            "tiempo_restante": 105,
+            "basta_activado": false
+        },
+        "EOSWO": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 2,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0,
+                "Rene": 0,
+                "Antonio": 0
+            },
+            "respuestas_ronda": {},
+            "ronda_actual": 2,
+            "jugadores_listos": [],
+            "letra": "V",
+            "basta": false,
+            "en_curso": false,
+            "tiempo_restante": 124,
+            "basta_activado": false
+        },
+        "D36V3": {
+            "anfitrion": "Rene",
+            "jugadores": [
+                "Rene"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Rene": 0,
+                "Pepe": 0,
+                "Marco": 0
+            },
+            "respuestas_ronda": {},
+            "ronda_actual": 1,
+            "jugadores_listos": [],
+            "letra": "K",
+            "basta": false,
+            "en_curso": false,
+            "tiempo_restante": 174,
+            "basta_activado": false
+        },
+        "SZ5VZ": {
+            "anfitrion": "Christopher",
+            "jugadores": [
+                "Christopher"
+            ],
+            "rondas": 2,
+            "estado": "espera",
+            "puntuaciones": {
+                "Christopher": 0,
+                "Ximena": 0,
+                "Camila": 200
+            },
+            "respuestas_ronda": {},
+            "ronda_actual": 2,
+            "jugadores_listos": [],
+            "letra": "J",
+            "basta": false,
+            "en_curso": false,
+            "tiempo_restante": 136,
+            "basta_activado": false
+        },
+        "AYEPC": {
+            "anfitrion": "Pepe",
+            "jugadores": [
+                "Pepe"
+            ],
+            "rondas": 1,
+            "estado": "espera",
+            "puntuaciones": {
+                "Pepe": 0,
+                "Pedro": 0,
+                "Diego": 0
+            },
+            "respuestas_ronda": {},
+            "ronda_actual": 1,
+            "jugadores_listos": [],
+            "letra": "C",
+            "basta": false,
+            "en_curso": false,
+            "tiempo_restante": 178,
+            "basta_activado": false
+        }
+    }
+}

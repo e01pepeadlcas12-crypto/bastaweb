@@ -1,0 +1,143 @@
+/* ====================================
+   Tipografía y estructura base
+   ==================================== */
+
+body {
+    font-family: "Poppins", sans-serif;
+    
+    background: #3a2e4a;
+    
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #2b2b2b;
+}
+
+.main-container {
+    text-align: center;
+}
+
+.card {
+    background: #ffffff;
+    padding: 40px 50px;
+    border-radius: 25px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    width: 380px;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translate(3px);
+}
+
+.title {
+    font-size: 1.8em;
+    color: #2a222f;
+    font-weight: 600;
+}
+
+.subtitle {
+    color: #555555;
+    font-size: 1em;
+    margin-bottom: 25px;
+}
+
+/* ====================================
+   Botones principales
+   ==================================== */
+
+.btn {
+    display: block;
+    padding: 14px;
+    margin: 10px 0;
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 1em;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+    color: #fff;
+}
+
+/* Botón anfitrión (verde-azulado) */
+.btn-host {
+    background-color: #00796b;
+}
+
+.btn-host:hover {
+    background-color: #004d40;
+}
+
+/* Botón jugador (azul) */
+.btn-join {
+    background-color: #1976d2;
+}
+
+.btn-join:hover {
+    background-color: #0d47a1;
+}
+
+/* ====================================
+   Accesibilidad visual
+   ==================================== */
+
+.btn:focus {
+    outline: 3px solid #ff9800;
+}
+
+footer {
+    margin-top: 20px;
+    font-size: 0.85em;
+    color: #777;
+}
+
+
+
+.opciones {
+
+    margin-top: 20px;
+}
+
+.link {
+    
+    color: #1976d2;
+    text-decoration: none;
+    font-size: 0.9em;
+}
+.link:hover {
+    text-decoration: underline;
+}
+
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-container label {
+    font-size: 0.9em;
+    color: #555;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    text-align: left;
+}
+
+.form-container input[type="text"],
+.form-container input[type="number"],
+.form-container select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box; 
+    font-family: "Poppins", sans-serif;
+    font-size: 1em;
+}
+
+.form-container input[type="text"]:focus,
+.form-container input[type="number"]:focus,
+.form-container select:focus {
+    outline: 2px solid #1976d2;
+    border-color: #1976d2;
+}

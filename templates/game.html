@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Basta! - Juego</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.socket.io/3.1.3/socket.io.min.js"></script>
+    <style>
+        body {
+            background: #3a2e4a;
+        }
+        .game-card {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .game-header h2 { margin: 0; color: #333; }
+        .game-header p { margin: 0; font-size: 1.1em; }
+        .game-header .letra {
+            font-size: 2.5em;
+            font-weight: 600;
+            color: #00796b;
+        }
+        .game-header .timer {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #d32f2f;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            color: #555;
+            font-weight: 600;
+            width: 150px;
+            border-bottom: 1px solid #ddd;
+        }
+        td input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+            font-size: 1em;
+        }
+        td input[type="text"]:focus {
+            outline: 2px solid #1976d2;
+            border-color: #1976d2;
+        }
+        
+        #basta-btn {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        #mensaje-final {
+            display: none;
+            background-color: #e0f2f1;
+            color: #004d40;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="game-card">
+        <div class="game-header">
+            <div>
+                <h2 id="jugador-nombre">Jugador: </h2>
+                <p id="ronda-texto">Ronda {{ ronda }} de {{ total_rondas }}</p>
+            </div>
+            <div>
+                <p>Letra: <b id="letra-actual" class="letra">{{ letra }}</b></p>
+            </div>
+            <div>
+                <h3 id="timer" class="timer">Tiempo restante: 180s</h3>
+            </div>
+        </div>
+        
+        <table>
+            {% for c in categorias %}
+            <tr>
+                <th>{{ c }}</th>
+                <td><input type="text" placeholder="Empieza con {{ letra }}" class="campo" data-categoria="{{ c }}"></td>
+            </tr>
+            {% endfor %}
+        </table>
+        
+        <button id="basta-btn" class="btn btn-host">¡BASTA!</button>
+        
+        <div id="mensaje-final">
+            <h3>Ronda finalizada</h3>
+            
+            <h3 id="juego-finalizado-msg" style="display: none; color: #00796b;">¡Juego Terminado!</h3>
+            
+            <a href="/waiting/{{ codigo }}" id="volver-sala-btn" class="btn btn-join" 
+               style="margin-top: 15px; width: 100%; box-sizing: border-box; text-decoration: none; display: none;">
+                Volver a la sala de espera
+            </a>
+        </div>
+    </div>
+
+<script>
+    // ===================================
+    // CONFIGURACIÓN DE SOCKET.IO
+    // ===================================
+    const socket = io("http://127.0.0.1:8081");
+    
+    // Variables de estado del juego
+    const jugador = localStorage.getItem("jugador");
+    const codigo = "{{ codigo }}";
+    const total_rondas = {{ total_rondas }};
+
+    // Elementos del DOM
+    const bastaBtn = document.getElementById("basta-btn");
+    const timerText = document.getElementById("timer");
+    const inputs = document.querySelectorAll(".campo");
+    const msgFinal = document.getElementById("mensaje-final");
+    const letraElemento = document.getElementById("letra-actual");
+    const rondaTexto = document.getElementById("ronda-texto");
+    const jugadorNombre = document.getElementById("jugador-nombre");
+    
+    const volverSalaBtn = document.getElementById("volver-sala-btn");
+    const juegoFinalizadoMsg = document.getElementById("juego-finalizado-msg");
+    
+    let respuestasEnviadas = false;
+    
+    jugadorNombre.textContent = `Jugador: ${jugador}`;
+
+    // ===================================
+    // SISTEMA DE GUARDADO LOCAL
+    // ===================================
+    const storageKey = `basta_${codigo}_${jugador}`;
+    
+    function guardarProgreso() {
+        const respuestas = {};
+        document.querySelectorAll(".campo").forEach(row => {
+            const categoria = row.dataset.categoria;
+            const palabra = row.value.trim();
+            respuestas[categoria] = palabra;
+        });
+        
+        const data = {
+            letra: letraElemento.textContent.trim(),
+            ronda: parseInt(rondaTexto.textContent.match(/(\d+)/)[0]),
+            respuestas: respuestas
+        };
+        
+        localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+    
+    // Guardar automáticamente
+    document.querySelectorAll(".campo").forEach(input => {
+        input.addEventListener("input", guardarProgreso);
+    });
+    
+    window.addEventListener("load", () => {
+        const savedData = JSON.parse(localStorage.getItem(storageKey)) || {};
+        
+        if (savedData.letra && savedData.ronda) {
+            letraElemento.textContent = savedData.letra;
+            rondaTexto.textContent = `Ronda ${savedData.ronda} de ${total_rondas}`;
+            
+            if (savedData.respuestas) {
+                document.querySelectorAll(".campo").forEach(input => {
+                    const categoria = input.dataset.categoria;
+                    if (savedData.respuestas[categoria]) {
+                        input.value = savedData.respuestas[categoria];
+                    }
+                });
+            }
+        }
+    });
+
+    // ===================================
+    // RECONEXIÓN AUTOMÁTICA
+    // ===================================
+    socket.on("connect", () => {
+        console.log("✅ Conectado/re-conectado al servidor");
+        if (jugador && codigo) {
+            socket.emit("rejoin_room_event", { jugador, codigo });
+        } else {
+            socket.emit("join_room_event", { codigo, jugador: "Espectador_Error" });
+        }
+    });
+    
+    // ===================================
+    // LÓGICA DEL JUEGO (EVENTOS)
+    // ===================================
+    
+    function enviarTodasLasRespuestas() {
+        if (respuestasEnviadas) return; 
+        respuestasEnviadas = true;
+
+        const respuestas = {};
+        inputs.forEach(row => {
+            const categoria = row.dataset.categoria;
+            const palabra = row.value.trim();
+            respuestas[categoria] = palabra;
+        });
+        
+        console.log("Enviando respuestas:", respuestas);
+        socket.emit("enviar_respuestas", { codigo, jugador, respuestas });
+
+        inputs.forEach(i => i.disabled = true);
+        bastaBtn.disabled = true;
+        bastaBtn.textContent = "¡BASTA!";
+    }
+    
+    // Actualización del temporizador
+    socket.on("update_timer", data => {
+        if (data.fase === "basta") {
+            timerText.textContent = `¡BASTA! ${data.tiempo}s...`;
+            timerText.style.color = "#00796b";
+        } else {
+            timerText.textContent = `Tiempo restante: ${data.tiempo}s`;
+            if (data.tiempo <= 10) {
+                timerText.style.color = "#d32f2f";
+            }
+        }
+    });
+    
+    // Evento ¡BASTA! (alguien MÁS lo presionó o se acabó el tiempo)
+    socket.on("basta_triggered", data => {
+        console.log("¡Basta triggered! (por otro o por tiempo)");
+        enviarTodasLasRespuestas();
+    });
+
+    // Evento ¡BASTA! (botón local)
+    bastaBtn.addEventListener("click", () => {
+        enviarTodasLasRespuestas();
+        socket.emit("basta_pressed", { codigo, jugador });
+    });
+
+    // Fin de la ronda y muestra de resultados
+    socket.on("round_results", data => {
+        msgFinal.style.display = "block";
+        
+        let mensajeAlerta = `🏁 FIN DE LA RONDA ${data.ronda} 🏁\n\n`;
+        mensajeAlerta += "--- PUNTUACIONES DE LA RONDA ---\n";
+        for (const [jugador, score] of Object.entries(data.scores_ronda)) {
+            mensajeAlerta += `${jugador}: ${score} puntos\n`;
+        }
+        
+        mensajeAlerta += "\n--- PUNTUACIONES TOTALES ---\n";
+        for (const [jugador, score] of Object.entries(data.scores_total)) {
+            mensajeAlerta += `${jugador}: ${score} puntos\n`;
+        }
+        
+        alert(mensajeAlerta);
+
+        // Lógica del botón de "Volver a sala"
+        if (data.fin_del_juego) {
+            juegoFinalizadoMsg.style.display = "block";
+            volverSalaBtn.textContent = "Ver Puntuación Final en Sala";
+        } else {
+            volverSalaBtn.textContent = `Volver a la sala (Ronda ${data.proxima_ronda})`;
+        }
+        volverSalaBtn.style.display = "block";
+        
+        localStorage.removeItem(storageKey);
+        
+        respuestasEnviadas = false;
+    });
+
+    // Restaurar estado del servidor (al reconectar)
+    socket.on("restore_state", data => {
+        console.log("🔄 Restaurando estado:", data);
+        if (data.letra) {
+            letraElemento.textContent = data.letra;
+        }
+        if (data.ronda) {
+            rondaTexto.textContent = `Ronda ${data.ronda} de ${total_rondas}`;
+        }
+        if (data.tiempo_restante && data.tiempo_restante > 0) {
+            timerText.textContent = `Tiempo restante: ${data.tiempo_restante}s`;
+            if (data.tiempo_restante <= 10) {
+                timerText.style.color = "#d32f2f";
+            }
+        }
+    });
+
+    // ===================================
+    // DESCONEXIÓN LIMPIA
+    // ===================================
+    window.addEventListener("beforeunload", () => {
+        console.log("🚪 Cerrando conexión antes de salir...");
+        socket.disconnect();
+    });
+    
+    socket.on("room_closed", data => {
+        alert("La sala se cerró porque no hay jugadores conectados.");
+        window.location.href = "/";
+    });
+
+    socket.on("host_left", data => {
+        alert("El anfitrión salió de la sala");
+        window.location.href = "/";
+    });
+</script>
+</body>
+</html>

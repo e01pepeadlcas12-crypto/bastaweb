@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear Sala - Basta Web</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <main class="main-container">
+        <section class="card">
+            <h2 class="subtitle" style="text-align: center; margin-top: 0;">Crear una nueva sala</h2>
+            
+            <form id="crear-form" class="form-container">
+                <label for="nombre">Tu nombre (Anfitrión)</label>
+                <input type="text" id="nombre" placeholder="Tu nombre" required>
+                
+                <label for="rondas">Selecciona número de rondas:</label>
+                <select id="rondas">
+                    {% for i in range(1,6) %}
+                    <option value="{{ i }}">{{ i }} rondas</option>
+                    {% endfor %}
+                </select>
+                
+                <button type="submit" class="btn btn-host" style="margin-top: 20px;">Crear sala</button>
+            </form>
+            
+            <p style="margin-top:20px; text-align: center;">
+                <a href="/" class="link">Volver al inicio</a>
+            </p>
+        </section>
+    </main>
+
+    <script>
+    const form = document.getElementById("crear-form");
+    
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const nombre = document.getElementById("nombre").value.trim();
+        const rondas = document.getElementById("rondas").value;
+        
+        const res = await fetch("/create_room", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ nombre, rondas }),
+        });
+        
+        const data = await res.json();
+        
+        if (data.ok) {
+            localStorage.setItem("jugador", nombre);
+            localStorage.setItem("codigo", data.codigo);
+            alert(`✅ Sala creada con éxito. Código: ${data.codigo}`);
+            window.location.href = `/waiting/${data.codigo}`;
+        } else {
+            alert(`❌ Error al crear la sala: ${data.error}`);
+        }
+    });
+    </script>
+</body>
+</html>

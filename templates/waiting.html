@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sala de Espera - Basta Web</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.socket.io/3.1.3/socket.io.min.js"></script>
+    <style>
+        /* Estilos específicos para la sala de espera */
+        .info-sala {
+            text-align: left;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        .info-sala p {
+            margin: 8px 0;
+            color: #555;
+        }
+        .info-sala b {
+            color: #333;
+        }
+        .info-sala .codigo-sala {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #00796b;
+            text-align: center;
+            display: block;
+            margin-top: 5px;
+        }
+        .listo {
+            color: #00796b;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-container">
+        <section class="card">
+            
+            <h2 class="subtitle" style="text-align: center; margin-top: 0;">Sala de Espera</h2>
+            
+            <div class="info-sala">
+                <p><b>Anfitrión:</b> {{ anfitrion }}</p>
+                <p><b>Código de sala:</b></p>
+                <span class="codigo-sala">{{ codigo }}</span>
+                <p style="text-align: center; font-size: 0.9em; margin-top: 10px;">Comparte este código con tus amigos para que se unan.</p>
+            </div>
+
+            <h3 style="text-align: left; margin-top: 25px; font-weight: 600;">Puntuaciones:</h3>
+            <table id="tabla-puntuaciones" style="width: 100%; text-align: left;">
+                <thead>
+                    <tr>
+                        <th style="padding: 8px; border-bottom: 2px solid #eee;">Jugador</th>
+                        <th style="padding: 8px; border-bottom: 2px solid #eee; text-align: right;">Puntos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j, s in puntuaciones.items() %}
+                    <tr>
+                        <td style="padding: 8px;" data-jugador="{{ j }}">{{ j }}</td>
+                        <td style="padding: 8px; text-align: right; font-weight: 600;">{{ s }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <p id="error-mensaje" style="color: #d32f2f; font-weight: 600; display: none; text-align: center; margin-top: 15px;"></p>
+
+            <button id="btn-iniciar" class="btn btn-host" style="width: 100%; margin-top: 20px;" disabled>
+                Esperando al anfitrión...
+            </button>
+            
+            <button id="btn-ready" class="btn btn-join" style="width: 100%; margin-top: 10px; display: none;">
+                ¡Estoy Listo!
+            </button>
+            
+            <p style="text-align: center; margin-top: 15px;">
+                <a href="/" class="link">Volver al Menú Principal</a>
+            </p>
+
+        </section>
+    </main>
+
+<script>
+    const socket = io("http://127.0.0.1:8081");
+    const codigoActual = "{{ codigo }}";
+    const jugadorActual = localStorage.getItem("jugador");
+    const anfitrion = "{{ anfitrion }}";
+    const esAnfitrion = (jugadorActual === anfitrion);
+    const finDelJuego = {{ fin_del_juego|tojson }};
+    
+    const tablaPuntuaciones = document.getElementById("tabla-puntuaciones").getElementsByTagName('tbody')[0];
+    const btnIniciar = document.getElementById("btn-iniciar");
+    const btnReady = document.getElementById("btn-ready");
+    const errorMensaje = document.getElementById("error-mensaje");
+    
+    let totalJugadores = {{ jugadores|length }};
+    let jugadoresListos = {{ jugadores_listos|tojson }};
+
+    // Enviar unión a la sala
+    socket.on("connect", () => {
+        socket.emit("join_room_event", { codigo: codigoActual, jugador: jugadorActual });
+    });
+
+    // Actualizar lista de jugadores y puntuaciones en tiempo real
+    socket.on("player_joined", data => {
+        tablaPuntuaciones.innerHTML = ""; // Limpiar tabla
+        
+        totalJugadores = data.jugadores.length;
+        jugadoresListos = data.jugadores_listos || [];
+        
+        const jugadoresOrdenados = Object.entries(data.puntuaciones)
+            .sort(([, a], [, b]) => b - a);
+        
+        for (const [jugador, score] of jugadoresOrdenados) {
+            const tr = document.createElement("tr");
+            
+            let indicadorListo = "";
+            if (jugadoresListos.includes(jugador)) {
+                indicadorListo = ' <span class="listo">(Listo)</span>';
+            }
+            
+            tr.innerHTML = `
+                <td style="padding: 8px;">${jugador}${indicadorListo}</td>
+                <td style="padding: 8px; text-align: right; font-weight: 600;">${score}</td>
+            `;
+            tablaPuntuaciones.appendChild(tr);
+        }
+        
+        actualizarBotonAnfitrion();
+        actualizarBotonListo();
+    });
+
+    // Cuando el anfitrión inicia el juego
+    socket.on("start_game", data => {
+        console.log("Juego Iniciado, datos:", data);
+        window.location.href = `/game/${data.codigo}`;
+    });
+
+    function actualizarBotonAnfitrion() {
+        if (!esAnfitrion) return; 
+
+        if (finDelJuego) {
+            btnIniciar.disabled = true;
+            btnIniciar.textContent = "Juego Terminado";
+            btnIniciar.style.opacity = 0.6;
+            btnIniciar.style.cursor = "not-allowed";
+        } else if (totalJugadores === jugadoresListos.length && totalJugadores > 1) {
+            btnIniciar.disabled = false;
+            btnIniciar.textContent = "Iniciar Siguiente Ronda";
+            btnIniciar.onclick = iniciarJuego;
+            btnIniciar.style.opacity = 1;
+            btnIniciar.style.cursor = "pointer";
+        } else {
+            btnIniciar.disabled = true;
+            btnIniciar.textContent = `Esperando jugadores... (${jugadoresListos.length}/${totalJugadores})`;
+            btnIniciar.style.opacity = 0.6;
+            btnIniciar.style.cursor = "not-allowed";
+        }
+    }
+    
+    function actualizarBotonListo() {
+        if (esAnfitrion) {
+            btnReady.style.display = "none";
+        } else if (jugadoresListos.includes(jugadorActual)) {
+            btnReady.style.display = "block";
+            btnReady.disabled = true;
+            btnReady.textContent = "¡Listo!";
+            btnReady.style.opacity = 0.6;
+        } else {
+            btnReady.style.display = "block";
+            btnReady.disabled = false;
+            btnReady.textContent = "¡Estoy Listo!";
+            btnReady.style.opacity = 1;
+        }
+    }
+    
+    btnReady.addEventListener("click", () => {
+        socket.emit("player_ready", { codigo: codigoActual, jugador: jugadorActual });
+    });
+
+    // Habilitar botón si eres anfitrión
+    window.addEventListener("load", () => {
+        if (esAnfitrion) {
+            btnIniciar.style.display = "block";
+            btnReady.style.display = "none";
+            actualizarBotonAnfitrion();
+        } else {
+            btnIniciar.style.display = "none";
+            btnReady.style.display = "block";
+            actualizarBotonListo();
+        }
+    });
+    
+    socket.on("host_left", data => {
+        alert("El anfitrión salió de la sala");
+        window.location.href = "/";
+    });
+
+    // Iniciar juego (solo anfitrión)
+    function iniciarJuego() {
+        
+        if (esAnfitrion && totalJugadores < 2) {
+            errorMensaje.textContent = "⚠️ Debe haber al menos 2 jugadores para iniciar.";
+            errorMensaje.style.display = "block";
+            return;
+        }
+
+        if (esAnfitrion) {
+            errorMensaje.style.display = "none";
+            
+            socket.emit("host_is_starting", { codigo: codigoActual, jugador: jugadorActual });
+            
+            setTimeout(() => {
+                window.location.href = `/start/${codigoActual}?jugador=${jugadorActual}`;
+            }, 100);
+        } else {
+            alert("¡Solo el anfitrión puede iniciar el juego!");
+        }
+    }
+</script>
+
+</body>
+</html>
